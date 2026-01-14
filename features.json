@@ -75,7 +75,7 @@
         "Different entities have distinct characters",
         "Rendering works in terminal"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F005",
