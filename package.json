@@ -6,9 +6,10 @@
   "scripts": {
     "build": "tsc",
     "dev": "ts-node src/index.ts",
-    "agent": "ts-node src/agent/claude-agent.ts",
+    "play": "ts-node src/visual/cinematic-agent.ts",
+    "agent": "ts-node src/visual/cinematic-agent.ts",
+    "agent:simple": "ts-node src/agent/claude-agent.ts",
     "agent:heuristic": "ts-node src/agent/run.ts heuristic",
-    "agent:demo": "ts-node src/agent/run.ts",
     "test": "jest",
     "typecheck": "tsc --noEmit"
   },
