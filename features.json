@@ -136,7 +136,7 @@
         "Weapons increase attack power",
         "Items disappear after pickup"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F010",
@@ -148,7 +148,7 @@
         "Can use item from inventory",
         "Inventory has limited capacity"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F011",
@@ -160,7 +160,7 @@
         "Descending generates new level",
         "Deeper levels have stronger monsters"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F012",
@@ -172,7 +172,7 @@
         "Game ends in death when player HP <= 0",
         "Final score is calculated"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F013",
