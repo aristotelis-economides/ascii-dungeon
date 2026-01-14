@@ -99,7 +99,7 @@
         "Walls block line of sight",
         "Previously seen tiles show as 'remembered'"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F007",
