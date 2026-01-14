@@ -375,6 +375,7 @@ You are being recorded. Play strategically and decisively.`;
     for await (const message of query({
       prompt: userPrompt,
       options: {
+        model: 'claude-sonnet-4-5-20241022',
         mcpServers: { 'dungeon-game': gameServer },
         allowedTools: [
           'mcp__dungeon-game__observe',

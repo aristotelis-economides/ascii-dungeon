@@ -228,6 +228,7 @@ Begin by calling observe to see the dungeon.`;
     for await (const message of query({
       prompt: userPrompt,
       options: {
+        model: 'claude-sonnet-4-5-20241022',
         mcpServers: {
           'dungeon-game': gameServer,
         },
