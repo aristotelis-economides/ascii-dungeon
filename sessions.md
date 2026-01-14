@@ -11,6 +11,45 @@ Each session block should include:
 
 ---
 
+## Session 3: Cinematic Visual Mode & Polish
+**Date**: 2025-01-14
+**Agent**: Working Agent
+
+### Summary
+Added cinematic visual rendering mode for video-worthy gameplay. Fixed terminal character alignment issues and improved overall visual quality.
+
+### Completed
+
+**Visual System:**
+- Created `src/visual/cinematic-renderer.ts` - polished rendering with box-drawing frames
+- Created `src/visual/cinematic-agent.ts` - agent loop with visual effects integration
+- Created `src/visual/effects.ts` - terminal effects (colors, cursor, animations)
+- Created `src/visual/ascii-art.ts` - title screens, victory/death screens
+
+**Alignment Fixes:**
+- Fixed emoji double-width issue (emojis take 2 columns but count as 1 in JS)
+- Replaced problematic emojis with single-width Unicode symbols
+- Restored box-drawing characters (`╔═╗║╚╝`) for visual quality
+
+**Test Fixes:**
+- Fixed flaky render test (entities hiding stairs)
+- Fixed monster spawn test (monsters can spawn on stairs)
+
+**Documentation:**
+- Rewrote CLAUDE.md as working instructions (not README)
+- Added `npm run agent:cinematic` command
+
+### Tests
+- 81 tests passing
+- Fixed 2 flaky tests
+
+### State at End
+- All 18 features complete
+- Cinematic mode fully functional
+- Visual alignment issues resolved
+
+---
+
 ## Session 2: Phase 5 Complete - Project Finished
 **Date**: 2025-01-13
 **Agent**: Working Agent

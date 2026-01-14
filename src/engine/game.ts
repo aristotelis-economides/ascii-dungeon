@@ -61,9 +61,9 @@ export function createGameState(dungeonLevel: number = 1): GameState {
   const monsters: Monster[] = [];
   const monsterTypes = getMonsterTypesForLevel(dungeonLevel);
 
-  for (let i = 1; i < map.rooms.length - 1; i++) { // Skip first (player) and last (stairs) rooms
+  for (let i = 1; i < map.rooms.length; i++) { // Skip only the first room (player spawn)
     const room = map.rooms[i];
-    const numMonsters = 1 + Math.floor(Math.random() * 2); // 1-2 per room
+    const numMonsters = 2 + Math.floor(Math.random() * 2); // 2-3 per room
 
     for (let j = 0; j < numMonsters; j++) {
       const pos = {
@@ -77,8 +77,8 @@ export function createGameState(dungeonLevel: number = 1): GameState {
 
   // Spawn items
   const items: Item[] = [];
-  const numPotions = 2 + Math.floor(Math.random() * 2);
-  const numWeapons = dungeonLevel === 1 ? 1 : Math.random() < 0.5 ? 1 : 0;
+  const numPotions = 3 + Math.floor(Math.random() * 3); // 3-5 potions
+  const numWeapons = dungeonLevel <= 2 ? 1 : Math.random() < 0.7 ? 1 : 0;
 
   // Place potions in random rooms
   for (let i = 0; i < numPotions && i < map.rooms.length; i++) {

@@ -46,7 +46,7 @@ const MAP_OFFSET_Y = 5;
 const STATUS_OFFSET_X = 42;
 const STATUS_OFFSET_Y = 5;
 
-// Visual characters for clarity
+// Visual characters - box-drawing chars are consistent width
 const CHARS = {
   wall: '▓',
   wallTop: '▀',
@@ -56,7 +56,7 @@ const CHARS = {
   stairs: '▼',
   player: '@',
   door: '▒',
-  // Frame
+  // Frame - Unicode box drawing (consistent single-width)
   frameTopLeft: '╔',
   frameTopRight: '╗',
   frameBottomLeft: '╚',
@@ -104,6 +104,38 @@ const PALETTE = {
 };
 
 /**
+ * Strip ANSI escape codes from a string
+ */
+function stripAnsi(str: string): string {
+  return str.replace(/\x1b\[[0-9;]*m/g, '');
+}
+
+/**
+ * Get visible length of a string (excluding ANSI codes)
+ */
+function visibleLength(str: string): number {
+  return stripAnsi(str).length;
+}
+
+/**
+ * Pad a string with ANSI codes to a target visible width
+ */
+function padRight(str: string, targetWidth: number): string {
+  const visible = visibleLength(str);
+  const padding = Math.max(0, targetWidth - visible);
+  return str + ' '.repeat(padding);
+}
+
+/**
+ * Create a line with left border, content, and right border
+ * Content is padded to fill the width between borders
+ */
+function frameLine(content: string, innerWidth: number, frameColor: string): string {
+  const paddedContent = padRight(content, innerWidth);
+  return `${frameColor}║${colors.reset}${paddedContent}${frameColor}║${colors.reset}`;
+}
+
+/**
  * Get threat-based color for monster
  */
 function getMonsterColor(monster: Monster, playerAttack: number): string {
@@ -131,13 +163,16 @@ export function renderViewport(state: GameState): string[] {
   const endY = Math.min(map.height, startY + VIEWPORT_HEIGHT);
 
   // Top frame with level indicator
+  // Total width = VIEWPORT_WIDTH + 2 (for left and right borders)
   const levelText = ` LEVEL ${state.dungeonLevel} `;
-  const frameTopLeft = CHARS.frameTopLeft + CHARS.frameHorizontal.repeat(3);
-  const frameTopRight = CHARS.frameHorizontal.repeat(VIEWPORT_WIDTH - 7 - levelText.length) + CHARS.frameTopRight;
+  const topFrameWidth = VIEWPORT_WIDTH + 2;
+  const leftPart = CHARS.frameTopLeft + CHARS.frameHorizontal.repeat(3); // 4 chars
+  const rightPartLen = topFrameWidth - 4 - levelText.length - 1; // remaining horizontal bars
+  const rightPart = CHARS.frameHorizontal.repeat(rightPartLen) + CHARS.frameTopRight;
   lines.push(
-    `${PALETTE.frame}${frameTopLeft}${colors.reset}` +
+    `${PALETTE.frame}${leftPart}${colors.reset}` +
     `${PALETTE.gold}${colors.bold}${levelText}${colors.reset}` +
-    `${PALETTE.frame}${frameTopRight}${colors.reset}`
+    `${PALETTE.frame}${rightPart}${colors.reset}`
   );
 
   // Render each row
@@ -197,8 +232,11 @@ export function renderViewport(state: GameState): string[] {
   }
 
   // Bottom frame with turn counter
+  // Total width = VIEWPORT_WIDTH + 2 (for left and right borders)
   const turnText = ` TURN ${state.turn} `;
-  const frameBottomLeft = CHARS.frameBottomLeft + CHARS.frameHorizontal.repeat(VIEWPORT_WIDTH - turnText.length - 1);
+  const bottomFrameWidth = VIEWPORT_WIDTH + 2;
+  const bottomLeftLen = bottomFrameWidth - turnText.length - 2; // minus corners
+  const frameBottomLeft = CHARS.frameBottomLeft + CHARS.frameHorizontal.repeat(bottomLeftLen);
   lines.push(
     `${PALETTE.frame}${frameBottomLeft}${colors.reset}` +
     `${fg256(240)}${turnText}${colors.reset}` +
@@ -210,10 +248,10 @@ export function renderViewport(state: GameState): string[] {
 
 function getTileChar(type: TileType, visible: boolean): string {
   switch (type) {
-    case TileType.Wall: return visible ? CHARS.wall : '▒';
+    case TileType.Wall: return visible ? CHARS.wall : '#';
     case TileType.Floor: return visible ? CHARS.floorDot : ' ';
     case TileType.StairsDown: return CHARS.stairs;
-    case TileType.StairsUp: return '▲';
+    case TileType.StairsUp: return '<';
     case TileType.Door: return CHARS.door;
     default: return ' ';
   }
@@ -223,14 +261,16 @@ function getTileChar(type: TileType, visible: boolean): string {
  * Render polished status panel
  */
 export function renderStatusPanel(state: GameState): string[] {
-  const { player, dungeonLevel, turn } = state;
+  const { player } = state;
   const lines: string[] = [];
   const panelWidth = 32;
+  const innerWidth = panelWidth - 2; // Content width between borders
+  const fc = PALETTE.frameHighlight; // Frame color shorthand
 
   // Panel frame top
-  lines.push(`${PALETTE.frameHighlight}╔${'═'.repeat(panelWidth - 2)}╗${colors.reset}`);
-  lines.push(`${PALETTE.frameHighlight}║${colors.reset}  ${PALETTE.gold}${colors.bold}⚔ HERO STATUS ⚔${colors.reset}${' '.repeat(panelWidth - 20)}${PALETTE.frameHighlight}║${colors.reset}`);
-  lines.push(`${PALETTE.frameHighlight}╠${'═'.repeat(panelWidth - 2)}╣${colors.reset}`);
+  lines.push(`${fc}╔${'═'.repeat(innerWidth)}╗${colors.reset}`);
+  lines.push(frameLine(`  ${PALETTE.gold}${colors.bold}< HERO STATUS >${colors.reset}`, innerWidth, fc));
+  lines.push(`${fc}╠${'═'.repeat(innerWidth)}╣${colors.reset}`);
 
   // HP with visual bar
   const hpPercent = player.stats.hp / player.stats.maxHp;
@@ -239,43 +279,44 @@ export function renderStatusPanel(state: GameState): string[] {
   const hpFilled = Math.round(hpPercent * hpBarWidth);
   const hpBar = `${hpColor}${'█'.repeat(hpFilled)}${fg256(240)}${'░'.repeat(hpBarWidth - hpFilled)}${colors.reset}`;
 
-  lines.push(`${PALETTE.frameHighlight}║${colors.reset}  ${fg256(196)}♥${colors.reset} HP  ${hpBar}   ${PALETTE.frameHighlight}║${colors.reset}`);
-  lines.push(`${PALETTE.frameHighlight}║${colors.reset}       ${hpColor}${player.stats.hp.toString().padStart(3)}${colors.reset} / ${player.stats.maxHp}${' '.repeat(panelWidth - 20)}${PALETTE.frameHighlight}║${colors.reset}`);
+  lines.push(frameLine(`  ${fg256(196)}HP${colors.reset}   ${hpBar}`, innerWidth, fc));
+  const hpValueText = `${player.stats.hp.toString().padStart(3)} / ${player.stats.maxHp}`;
+  lines.push(frameLine(`       ${hpColor}${hpValueText}${colors.reset}`, innerWidth, fc));
 
   // Divider
-  lines.push(`${PALETTE.frameHighlight}╟${'─'.repeat(panelWidth - 2)}╢${colors.reset}`);
+  lines.push(`${fc}╟${'─'.repeat(innerWidth)}╢${colors.reset}`);
 
   // Combat stats
   const totalAtk = player.stats.attack + (player.equippedWeapon?.attackBonus || 0);
-  lines.push(`${PALETTE.frameHighlight}║${colors.reset}  ${fg256(208)}⚔ ATTACK${colors.reset}  ${fg256(255)}${totalAtk.toString().padStart(2)}${colors.reset}${' '.repeat(panelWidth - 17)}${PALETTE.frameHighlight}║${colors.reset}`);
-  lines.push(`${PALETTE.frameHighlight}║${colors.reset}  ${fg256(75)}🛡 DEFENSE${colors.reset} ${fg256(255)}${player.stats.defense.toString().padStart(2)}${colors.reset}${' '.repeat(panelWidth - 17)}${PALETTE.frameHighlight}║${colors.reset}`);
+  lines.push(frameLine(`  ${fg256(208)}ATK${colors.reset}  ${fg256(255)}${totalAtk.toString().padStart(2)}${colors.reset}`, innerWidth, fc));
+  lines.push(frameLine(`  ${fg256(75)}DEF${colors.reset}  ${fg256(255)}${player.stats.defense.toString().padStart(2)}${colors.reset}`, innerWidth, fc));
 
   // Weapon if equipped
   if (player.equippedWeapon) {
-    lines.push(`${PALETTE.frameHighlight}╟${'─'.repeat(panelWidth - 2)}╢${colors.reset}`);
-    lines.push(`${PALETTE.frameHighlight}║${colors.reset}  ${fg256(255)}${colors.bold}/ ${player.equippedWeapon.name}${colors.reset}${' '.repeat(Math.max(0, panelWidth - player.equippedWeapon.name.length - 7))}${PALETTE.frameHighlight}║${colors.reset}`);
-    lines.push(`${PALETTE.frameHighlight}║${colors.reset}    ${fg256(208)}+${player.equippedWeapon.attackBonus} attack bonus${colors.reset}${' '.repeat(panelWidth - 21)}${PALETTE.frameHighlight}║${colors.reset}`);
+    lines.push(`${fc}╟${'─'.repeat(innerWidth)}╢${colors.reset}`);
+    lines.push(frameLine(`  ${fg256(255)}${colors.bold}/ ${player.equippedWeapon.name}${colors.reset}`, innerWidth, fc));
+    lines.push(frameLine(`    ${fg256(208)}+${player.equippedWeapon.attackBonus} attack bonus${colors.reset}`, innerWidth, fc));
   }
 
   // Inventory
-  lines.push(`${PALETTE.frameHighlight}╟${'─'.repeat(panelWidth - 2)}╢${colors.reset}`);
-  lines.push(`${PALETTE.frameHighlight}║${colors.reset}  ${fg256(219)}${colors.bold}INVENTORY${colors.reset} ${fg256(240)}(${player.inventory.length}/10)${colors.reset}${' '.repeat(panelWidth - 21)}${PALETTE.frameHighlight}║${colors.reset}`);
+  lines.push(`${fc}╟${'─'.repeat(innerWidth)}╢${colors.reset}`);
+  lines.push(frameLine(`  ${fg256(219)}${colors.bold}INVENTORY${colors.reset} ${fg256(240)}(${player.inventory.length}/10)${colors.reset}`, innerWidth, fc));
 
   if (player.inventory.length === 0) {
-    lines.push(`${PALETTE.frameHighlight}║${colors.reset}  ${fg256(240)}  (empty)${colors.reset}${' '.repeat(panelWidth - 13)}${PALETTE.frameHighlight}║${colors.reset}`);
+    lines.push(frameLine(`    ${fg256(240)}(empty)${colors.reset}`, innerWidth, fc));
   } else {
     for (const item of player.inventory.slice(0, 4)) {
       const icon = item.type === 'potion' ? `${PALETTE.potion}!` : `${PALETTE.weapon}/`;
       const name = item.name.length > 18 ? item.name.slice(0, 15) + '...' : item.name;
-      lines.push(`${PALETTE.frameHighlight}║${colors.reset}   ${icon}${colors.reset} ${fg256(250)}${name}${colors.reset}${' '.repeat(Math.max(0, panelWidth - name.length - 8))}${PALETTE.frameHighlight}║${colors.reset}`);
+      lines.push(frameLine(`   ${icon}${colors.reset} ${fg256(250)}${name}${colors.reset}`, innerWidth, fc));
     }
     if (player.inventory.length > 4) {
-      lines.push(`${PALETTE.frameHighlight}║${colors.reset}   ${fg256(240)}...and ${player.inventory.length - 4} more${colors.reset}${' '.repeat(panelWidth - 19)}${PALETTE.frameHighlight}║${colors.reset}`);
+      lines.push(frameLine(`   ${fg256(240)}...and ${player.inventory.length - 4} more${colors.reset}`, innerWidth, fc));
     }
   }
 
   // Panel frame bottom
-  lines.push(`${PALETTE.frameHighlight}╚${'═'.repeat(panelWidth - 2)}╝${colors.reset}`);
+  lines.push(`${fc}╟${'─'.repeat(innerWidth)}╢${colors.reset}`);
 
   return lines;
 }
@@ -286,16 +327,18 @@ export function renderStatusPanel(state: GameState): string[] {
 export function renderEventLog(events: string[], aiThinking: string | null = null): string[] {
   const lines: string[] = [];
   const logWidth = 72;
+  const innerWidth = logWidth - 2;
+  const fc = fg256(99); // Frame color
 
   // Header
-  lines.push(`${fg256(99)}╔${'═'.repeat(logWidth - 2)}╗${colors.reset}`);
-  lines.push(`${fg256(99)}║${colors.reset}  ${fg256(141)}${colors.bold}◈ ADVENTURE LOG ◈${colors.reset}${' '.repeat(logWidth - 24)}${fg256(99)}║${colors.reset}`);
-  lines.push(`${fg256(99)}╟${'─'.repeat(logWidth - 2)}╢${colors.reset}`);
+  lines.push(`${fc}╔${'═'.repeat(innerWidth)}╗${colors.reset}`);
+  lines.push(frameLine(`  ${fg256(141)}${colors.bold}◆ ADVENTURE LOG ◆${colors.reset}`, innerWidth, fc));
+  lines.push(`${fc}╟${'─'.repeat(innerWidth)}╢${colors.reset}`);
 
   // AI thinking state (if any)
   if (aiThinking) {
-    lines.push(`${fg256(99)}║${colors.reset}  ${fg256(141)}◐ ${aiThinking}${colors.reset}${' '.repeat(Math.max(0, logWidth - aiThinking.length - 7))}${fg256(99)}║${colors.reset}`);
-    lines.push(`${fg256(99)}╟${'─'.repeat(logWidth - 2)}╢${colors.reset}`);
+    lines.push(frameLine(`  ${fg256(141)}▸ ${aiThinking}${colors.reset}`, innerWidth, fc));
+    lines.push(`${fc}╟${'─'.repeat(innerWidth)}╢${colors.reset}`);
   }
 
   // Recent events with icons and colors
@@ -305,42 +348,42 @@ export function renderEventLog(events: string[], aiThinking: string | null = nul
     const formatted = formatEvent(event);
     const opacity = 255 - (recentEvents.length - 1 - i) * 25;
     const textColor = fg256(Math.max(240, opacity));
-    const paddedEvent = formatted.text.length > logWidth - 6
-      ? formatted.text.slice(0, logWidth - 9) + '...'
-      : formatted.text;
-    const padding = Math.max(0, logWidth - paddedEvent.length - 6);
-    lines.push(`${fg256(99)}║${colors.reset}  ${formatted.icon} ${textColor}${paddedEvent}${colors.reset}${' '.repeat(padding)}${fg256(99)}║${colors.reset}`);
+    // Truncate if needed (based on visible length)
+    const maxTextLen = innerWidth - 6; // 2 spaces + icon + space + some margin
+    const displayText = event.length > maxTextLen ? event.slice(0, maxTextLen - 3) + '...' : event;
+    lines.push(frameLine(`  ${formatted.icon} ${textColor}${displayText}${colors.reset}`, innerWidth, fc));
   }
 
   // Fill remaining space if fewer than 6 events
   for (let i = recentEvents.length; i < 6; i++) {
-    lines.push(`${fg256(99)}║${colors.reset}${' '.repeat(logWidth - 2)}${fg256(99)}║${colors.reset}`);
+    lines.push(frameLine('', innerWidth, fc));
   }
 
   // Footer
-  lines.push(`${fg256(99)}╚${'═'.repeat(logWidth - 2)}╝${colors.reset}`);
+  lines.push(`${fc}╚${'═'.repeat(innerWidth)}╝${colors.reset}`);
 
   return lines;
 }
 
 /**
  * Format event with icon and color
+ * Using single-width Unicode symbols (not emojis)
  */
 function formatEvent(event: string): { icon: string; text: string } {
   // Combat events
-  if (event.includes('Attacked') || event.includes('⚔')) {
-    return { icon: `${fg256(208)}⚔${colors.reset}`, text: event.replace('⚔ ', '') };
+  if (event.includes('Attacked') || event.includes('hit')) {
+    return { icon: `${fg256(208)}⚔${colors.reset}`, text: event };
   }
-  if (event.includes('defeated') || event.includes('💀')) {
-    return { icon: `${fg256(196)}💀${colors.reset}`, text: event.replace('💀 ', '') };
+  if (event.includes('defeated') || event.includes('killed')) {
+    return { icon: `${fg256(196)}☠${colors.reset}`, text: event };
   }
-  if (event.includes('damage') || event.includes('hit')) {
+  if (event.includes('damage')) {
     return { icon: `${fg256(196)}✦${colors.reset}`, text: event };
   }
 
   // Item events
   if (event.includes('potion') || event.includes('Healed') || event.includes('Used')) {
-    return { icon: `${fg256(199)}✦${colors.reset}`, text: event.replace('✦ ', '') };
+    return { icon: `${fg256(199)}✦${colors.reset}`, text: event };
   }
   if (event.includes('weapon') || event.includes('Equipped')) {
     return { icon: `${fg256(255)}/${colors.reset}`, text: event };
@@ -350,15 +393,15 @@ function formatEvent(event: string): { icon: string; text: string } {
   }
 
   // Movement/exploration
-  if (event.includes('Descended') || event.includes('▼')) {
-    return { icon: `${fg256(226)}▼${colors.reset}`, text: event.replace('▼ ', '') };
+  if (event.includes('Descended') || event.includes('descend')) {
+    return { icon: `${fg256(226)}▼${colors.reset}`, text: event };
   }
   if (event.includes('moved') || event.includes('Moving')) {
     return { icon: `${fg256(51)}→${colors.reset}`, text: event };
   }
 
   // Game events
-  if (event.includes('started') || event.includes('Begin')) {
+  if (event.includes('started') || event.includes('Begin') || event.includes('enter')) {
     return { icon: `${fg256(46)}◆${colors.reset}`, text: event };
   }
 
@@ -372,14 +415,16 @@ function formatEvent(event: string): { icon: string; text: string } {
 export function renderAIDecision(decision: string | null, reasoning: string | null = null): string[] {
   const lines: string[] = [];
   const panelWidth = 72;
+  const innerWidth = panelWidth - 2;
+  const fc = fg256(141); // Frame color
 
   if (!decision) {
     return [];
   }
 
-  lines.push(`${fg256(141)}╔${'═'.repeat(panelWidth - 2)}╗${colors.reset}`);
-  lines.push(`${fg256(141)}║${colors.reset}  ${fg256(51)}${colors.bold}◉ AI DECISION${colors.reset}${' '.repeat(panelWidth - 18)}${fg256(141)}║${colors.reset}`);
-  lines.push(`${fg256(141)}╟${'─'.repeat(panelWidth - 2)}╢${colors.reset}`);
+  lines.push(`${fc}╔${'═'.repeat(innerWidth)}╗${colors.reset}`);
+  lines.push(frameLine(`  ${fg256(51)}${colors.bold}◉ AI DECISION${colors.reset}`, innerWidth, fc));
+  lines.push(`${fc}╟${'─'.repeat(innerWidth)}╢${colors.reset}`);
 
   // Format the decision
   let displayDecision = decision;
@@ -409,19 +454,20 @@ export function renderAIDecision(decision: string | null, reasoning: string | nu
     icon = '◎';
   }
 
-  lines.push(`${fg256(141)}║${colors.reset}    ${decisionColor}${colors.bold}${icon} ${displayDecision}${colors.reset}${' '.repeat(Math.max(0, panelWidth - displayDecision.length - 10))}${fg256(141)}║${colors.reset}`);
+  lines.push(frameLine(`    ${decisionColor}${colors.bold}${icon} ${displayDecision}${colors.reset}`, innerWidth, fc));
 
   // Add reasoning if provided
   if (reasoning) {
-    lines.push(`${fg256(141)}╟${'─'.repeat(panelWidth - 2)}╢${colors.reset}`);
+    lines.push(`${fc}╟${'─'.repeat(innerWidth)}╢${colors.reset}`);
     const reasoningLines = reasoning.split('\n').slice(0, 2);
     for (const rLine of reasoningLines) {
-      const truncated = rLine.length > panelWidth - 6 ? rLine.slice(0, panelWidth - 9) + '...' : rLine;
-      lines.push(`${fg256(141)}║${colors.reset}  ${fg256(240)}${truncated}${colors.reset}${' '.repeat(Math.max(0, panelWidth - truncated.length - 4))}${fg256(141)}║${colors.reset}`);
+      const maxLen = innerWidth - 4;
+      const truncated = rLine.length > maxLen ? rLine.slice(0, maxLen - 3) + '...' : rLine;
+      lines.push(frameLine(`  ${fg256(240)}${truncated}${colors.reset}`, innerWidth, fc));
     }
   }
 
-  lines.push(`${fg256(141)}╚${'═'.repeat(panelWidth - 2)}╝${colors.reset}`);
+  lines.push(`${fc}╚${'═'.repeat(innerWidth)}╝${colors.reset}`);
 
   return lines;
 }
@@ -430,12 +476,14 @@ export function renderAIDecision(decision: string | null, reasoning: string | nu
  * Render legend showing what symbols mean
  */
 export function renderLegend(): string[] {
+  const innerWidth = 29;
+  const fc = fg256(240); // Frame color
   return [
-    `${fg256(240)}╭──────────────────────────────╮${colors.reset}`,
-    `${fg256(240)}│${colors.reset} ${PALETTE.player}@${colors.reset} You  ${PALETTE.wall}▓${colors.reset} Wall  ${PALETTE.stairs}▼${colors.reset} Stairs ${fg256(240)}│${colors.reset}`,
-    `${fg256(240)}│${colors.reset} ${PALETTE.monsterLow}r${colors.reset} Rat  ${PALETTE.monsterMed}g${colors.reset} Goblin ${PALETTE.monsterHigh}o${colors.reset} Orc    ${fg256(240)}│${colors.reset}`,
-    `${fg256(240)}│${colors.reset} ${PALETTE.potion}!${colors.reset} Potion  ${PALETTE.weapon}/${colors.reset} Weapon       ${fg256(240)}│${colors.reset}`,
-    `${fg256(240)}╰──────────────────────────────╯${colors.reset}`,
+    `${fc}╔${'═'.repeat(innerWidth)}╗${colors.reset}`,
+    frameLine(` ${PALETTE.player}@${colors.reset} You  ${PALETTE.wall}#${colors.reset} Wall  ${PALETTE.stairs}>${colors.reset} Stairs`, innerWidth, fc),
+    frameLine(` ${PALETTE.monsterLow}r${colors.reset} Rat  ${PALETTE.monsterMed}g${colors.reset} Goblin ${PALETTE.monsterHigh}o${colors.reset} Orc`, innerWidth, fc),
+    frameLine(` ${PALETTE.potion}!${colors.reset} Potion  ${PALETTE.weapon}/${colors.reset} Weapon`, innerWidth, fc),
+    `${fc}╚${'═'.repeat(innerWidth)}╝${colors.reset}`,
   ];
 }
 
@@ -452,9 +500,12 @@ export function cinematicRender(
   hideCursor();
 
   // Header
-  console.log(`${fg256(99)}${colors.bold}╔════════════════════════════════════════════════════════════════════════════╗${colors.reset}`);
-  console.log(`${fg256(99)}║${colors.reset}  ${fg256(51)}${colors.bold}⚔ ASCII DUNGEON ⚔${colors.reset}  ${fg256(240)}━━━ An AI Agent Adventure ━━━${colors.reset}                       ${fg256(99)}║${colors.reset}`);
-  console.log(`${fg256(99)}${colors.bold}╚════════════════════════════════════════════════════════════════════════════╝${colors.reset}`);
+  const headerWidth = 78;
+  const headerInner = headerWidth - 2;
+  const hfc = fg256(99); // Header frame color
+  console.log(`${hfc}${colors.bold}╔${'═'.repeat(headerInner)}╗${colors.reset}`);
+  console.log(frameLine(`  ${fg256(51)}${colors.bold}★ ASCII DUNGEON ★${colors.reset}  ${fg256(240)}─── An AI Agent Adventure ───${colors.reset}`, headerInner, hfc));
+  console.log(`${hfc}${colors.bold}╚${'═'.repeat(headerInner)}╝${colors.reset}`);
   console.log('');
 
   // Map viewport
@@ -529,7 +580,7 @@ export async function animateLevelTransition(fromLevel: number, toLevel: number)
   }
 
   console.log('\n');
-  await typewriter(`${fg256(226)}${colors.bold}          ▼ DESCENDING TO LEVEL ${toLevel} ▼${colors.reset}`, 40);
+  await typewriter(`${fg256(226)}${colors.bold}          >> DESCENDING TO LEVEL ${toLevel} <<${colors.reset}`, 40);
   console.log('\n');
 
   // Progress bar

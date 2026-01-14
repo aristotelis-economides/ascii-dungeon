@@ -5,32 +5,39 @@
  * the dungeon crawler by making actual Claude API calls for decisions.
  */
 
-import { query, tool, createSdkMcpServer } from '@anthropic-ai/claude-agent-sdk';
-import { z } from 'zod';
-import { GameState, createGameState } from '../engine/game';
-import { observe, getCompactSummary } from '../tools/observe';
-import { renderToString } from '../engine/render';
-import { displayGameSummary } from '../engine/statistics';
+import {
+  query,
+  tool,
+  createSdkMcpServer,
+} from "@anthropic-ai/claude-agent-sdk";
+import { z } from "zod";
+import { GameState, createGameState } from "../engine/game";
+import { observe, getCompactSummary } from "../tools/observe";
+import { renderToString } from "../engine/render";
+import { displayGameSummary } from "../engine/statistics";
 import {
   move as engineMove,
   useItem as engineUseItem,
   descend as engineDescend,
   wait as engineWait,
   Direction,
-} from '../engine/actions';
+} from "../engine/actions";
 
 /**
  * Create an MCP server with game tools that operate on a shared game state
  */
-function createGameMcpServer(getState: () => GameState, setState: (s: GameState) => void) {
+function createGameMcpServer(
+  getState: () => GameState,
+  setState: (s: GameState) => void
+) {
   return createSdkMcpServer({
-    name: 'dungeon-game',
-    version: '1.0.0',
+    name: "dungeon-game",
+    version: "1.0.0",
     tools: [
       // Observe the current game state
       tool(
-        'observe',
-        'Get a detailed observation of the current game state including your position, health, nearby monsters, items, and available actions. Call this to understand your situation before acting.',
+        "observe",
+        "Get a detailed observation of the current game state including your position, health, nearby monsters, items, and available actions. Call this to understand your situation before acting.",
         {},
         async () => {
           const state = getState();
@@ -40,46 +47,73 @@ function createGameMcpServer(getState: () => GameState, setState: (s: GameState)
 
           const response = [
             `=== Turn ${state.turn} | Level ${state.dungeonLevel}/5 ===`,
-            '',
+            "",
             map,
-            '',
+            "",
             summary,
-            '',
+            "",
             `Status: ${state.status}`,
           ];
 
           if (obs.nearbyThreats.length > 0) {
-            response.push('', 'THREATS:', ...obs.nearbyThreats.map(t => `  - ${t}`));
+            response.push(
+              "",
+              "THREATS:",
+              ...obs.nearbyThreats.map((t) => `  - ${t}`)
+            );
           }
 
           if (obs.visibleItems.length > 0) {
-            response.push('', 'VISIBLE ITEMS:', ...obs.visibleItems.map(i => `  - ${i.name} at (${i.x}, ${i.y})`));
+            response.push(
+              "",
+              "VISIBLE ITEMS:",
+              ...obs.visibleItems.map(
+                (i) => `  - ${i.name} at (${i.x}, ${i.y})`
+              )
+            );
           }
 
           if (obs.stairsPosition) {
-            const onStairs = obs.player.x === obs.stairsPosition.x && obs.player.y === obs.stairsPosition.y;
-            response.push('', `STAIRS: at (${obs.stairsPosition.x}, ${obs.stairsPosition.y})${onStairs ? ' - YOU ARE HERE!' : ''}`);
+            const onStairs =
+              obs.player.x === obs.stairsPosition.x &&
+              obs.player.y === obs.stairsPosition.y;
+            response.push(
+              "",
+              `STAIRS: at (${obs.stairsPosition.x}, ${obs.stairsPosition.y})${
+                onStairs ? " - YOU ARE HERE!" : ""
+              }`
+            );
           }
 
-          response.push('', 'INVENTORY:', obs.player.inventory.length > 0
-            ? obs.player.inventory.map(i => `  - ${i.name} [${i.id}]`).join('\n')
-            : '  (empty)');
+          response.push(
+            "",
+            "INVENTORY:",
+            obs.player.inventory.length > 0
+              ? obs.player.inventory
+                  .map((i) => `  - ${i.name} [${i.id}]`)
+                  .join("\n")
+              : "  (empty)"
+          );
 
           return {
-            content: [{
-              type: 'text',
-              text: response.join('\n'),
-            }],
+            content: [
+              {
+                type: "text",
+                text: response.join("\n"),
+              },
+            ],
           };
         }
       ),
 
       // Move in a direction (or attack if monster is there)
       tool(
-        'move',
-        'Move in a direction. If a monster is in that direction, you will attack it instead. Cannot move through walls.',
+        "move",
+        "Move in a direction. If a monster is in that direction, you will attack it instead. Cannot move through walls.",
         {
-          direction: z.enum(['up', 'down', 'left', 'right']).describe('Direction to move'),
+          direction: z
+            .enum(["up", "down", "left", "right"])
+            .describe("Direction to move"),
         },
         async (args) => {
           const state = getState();
@@ -87,22 +121,26 @@ function createGameMcpServer(getState: () => GameState, setState: (s: GameState)
           setState(result.state);
 
           return {
-            content: [{
-              type: 'text',
-              text: result.success
-                ? `${result.message} (HP: ${result.state.player.stats.hp}/${result.state.player.stats.maxHp})`
-                : `Failed: ${result.message}`,
-            }],
+            content: [
+              {
+                type: "text",
+                text: result.success
+                  ? `${result.message} (HP: ${result.state.player.stats.hp}/${result.state.player.stats.maxHp})`
+                  : `Failed: ${result.message}`,
+              },
+            ],
           };
         }
       ),
 
       // Use an item from inventory
       tool(
-        'use_item',
-        'Use an item from your inventory. Health potions restore HP. Weapons are equipped for bonus attack.',
+        "use_item",
+        "Use an item from your inventory. Health potions restore HP. Weapons are equipped for bonus attack.",
         {
-          item_id: z.string().describe('The ID of the item to use (e.g., "item_1")'),
+          item_id: z
+            .string()
+            .describe('The ID of the item to use (e.g., "item_1")'),
         },
         async (args) => {
           const state = getState();
@@ -110,20 +148,22 @@ function createGameMcpServer(getState: () => GameState, setState: (s: GameState)
           setState(result.state);
 
           return {
-            content: [{
-              type: 'text',
-              text: result.success
-                ? `${result.message} (HP: ${result.state.player.stats.hp}/${result.state.player.stats.maxHp})`
-                : `Failed: ${result.message}`,
-            }],
+            content: [
+              {
+                type: "text",
+                text: result.success
+                  ? `${result.message} (HP: ${result.state.player.stats.hp}/${result.state.player.stats.maxHp})`
+                  : `Failed: ${result.message}`,
+              },
+            ],
           };
         }
       ),
 
       // Descend stairs
       tool(
-        'descend',
-        'Descend the stairs to the next dungeon level. Only works when standing on stairs (>). Victory is achieved by descending from level 5.',
+        "descend",
+        "Descend the stairs to the next dungeon level. Only works when standing on stairs (>). Victory is achieved by descending from level 5.",
         {},
         async () => {
           const state = getState();
@@ -131,20 +171,22 @@ function createGameMcpServer(getState: () => GameState, setState: (s: GameState)
           setState(result.state);
 
           return {
-            content: [{
-              type: 'text',
-              text: result.success
-                ? `${result.message} Now on level ${result.state.dungeonLevel}.`
-                : `Failed: ${result.message}`,
-            }],
+            content: [
+              {
+                type: "text",
+                text: result.success
+                  ? `${result.message} Now on level ${result.state.dungeonLevel}.`
+                  : `Failed: ${result.message}`,
+              },
+            ],
           };
         }
       ),
 
       // Wait/skip turn
       tool(
-        'wait',
-        'Skip your turn and do nothing. Monsters will still act. Use to let enemies come to you.',
+        "wait",
+        "Skip your turn and do nothing. Monsters will still act. Use to let enemies come to you.",
         {},
         async () => {
           const state = getState();
@@ -152,10 +194,12 @@ function createGameMcpServer(getState: () => GameState, setState: (s: GameState)
           setState(result.state);
 
           return {
-            content: [{
-              type: 'text',
-              text: `Waited. Turn ${result.state.turn}. (HP: ${result.state.player.stats.hp}/${result.state.player.stats.maxHp})`,
-            }],
+            content: [
+              {
+                type: "text",
+                text: `Waited. Turn ${result.state.turn}. (HP: ${result.state.player.stats.hp}/${result.state.player.stats.maxHp})`,
+              },
+            ],
           };
         }
       ),
@@ -166,11 +210,13 @@ function createGameMcpServer(getState: () => GameState, setState: (s: GameState)
 /**
  * Run the real Claude agent
  */
-export async function runClaudeAgent(options: {
-  maxTurns?: number;
-  verbose?: boolean;
-} = {}): Promise<{
-  status: 'victory' | 'death' | 'timeout';
+export async function runClaudeAgent(
+  options: {
+    maxTurns?: number;
+    verbose?: boolean;
+  } = {}
+): Promise<{
+  status: "victory" | "death" | "timeout";
   turns: number;
   level: number;
   monstersKilled: number;
@@ -183,12 +229,14 @@ export async function runClaudeAgent(options: {
   // Create MCP server with tools that access game state
   const gameServer = createGameMcpServer(
     () => gameState,
-    (s) => { gameState = s; }
+    (s) => {
+      gameState = s;
+    }
   );
 
   if (verbose) {
-    console.log('=== ASCII Dungeon: Claude Agent Mode ===\n');
-    console.log('Starting game with real Claude agent...\n');
+    console.log("=== ASCII Dungeon: Claude Agent Mode ===\n");
+    console.log("Starting game with real Claude agent...\n");
   }
 
   const systemPrompt = `You are an AI agent playing ASCII Dungeon, a roguelike dungeon crawler.
@@ -228,40 +276,40 @@ Begin by calling observe to see the dungeon.`;
     for await (const message of query({
       prompt: userPrompt,
       options: {
-        model: 'claude-sonnet-4-5-20241022',
+        model: "claude-haiku-4-5",
         mcpServers: {
-          'dungeon-game': gameServer,
+          "dungeon-game": gameServer,
         },
         allowedTools: [
-          'mcp__dungeon-game__observe',
-          'mcp__dungeon-game__move',
-          'mcp__dungeon-game__use_item',
-          'mcp__dungeon-game__descend',
-          'mcp__dungeon-game__wait',
+          "mcp__dungeon-game__observe",
+          "mcp__dungeon-game__move",
+          "mcp__dungeon-game__use_item",
+          "mcp__dungeon-game__descend",
+          "mcp__dungeon-game__wait",
         ],
-        permissionMode: 'bypassPermissions',
+        permissionMode: "bypassPermissions",
         maxTurns: maxTurns,
         systemPrompt,
       },
     })) {
       // Handle agent messages
-      if (message.type === 'assistant' && message.message?.content) {
+      if (message.type === "assistant" && message.message?.content) {
         for (const block of message.message.content) {
-          if ('text' in block && verbose) {
+          if ("text" in block && verbose) {
             console.log(`[Claude] ${block.text}`);
-          } else if ('name' in block && verbose) {
+          } else if ("name" in block && verbose) {
             console.log(`[Tool] ${block.name}`);
           }
         }
       }
 
       // Check for game over
-      if (gameState.status !== 'playing') {
+      if (gameState.status !== "playing") {
         break;
       }
 
       // Handle result
-      if (message.type === 'result') {
+      if (message.type === "result") {
         if (verbose) {
           console.log(`\n[Agent finished: ${message.subtype}]`);
         }
@@ -270,17 +318,20 @@ Begin by calling observe to see the dungeon.`;
     }
   } catch (error) {
     if (verbose) {
-      console.error('Agent error:', error);
+      console.error("Agent error:", error);
     }
   }
 
   // Game complete
-  const finalStatus = gameState.status === 'victory' ? 'victory'
-    : gameState.status === 'death' ? 'death'
-    : 'timeout';
+  const finalStatus =
+    gameState.status === "victory"
+      ? "victory"
+      : gameState.status === "death"
+      ? "death"
+      : "timeout";
 
   if (verbose) {
-    console.log('\n' + displayGameSummary(gameState));
+    console.log("\n" + displayGameSummary(gameState));
   }
 
   return {
@@ -297,19 +348,19 @@ Begin by calling observe to see the dungeon.`;
 async function main() {
   const args = process.argv.slice(2);
   const maxTurns = parseInt(args[0]) || 200;
-  const verbose = args[1] !== 'quiet';
+  const verbose = args[1] !== "quiet";
 
   console.log(`Running Claude agent with max ${maxTurns} turns...\n`);
 
   const result = await runClaudeAgent({ maxTurns, verbose });
 
-  console.log('\n=== Final Result ===');
+  console.log("\n=== Final Result ===");
   console.log(`Status: ${result.status}`);
   console.log(`Turns: ${result.turns}`);
   console.log(`Level Reached: ${result.level}`);
   console.log(`Monsters Killed: ${result.monstersKilled}`);
 
-  process.exit(result.status === 'victory' ? 0 : 1);
+  process.exit(result.status === "victory" ? 0 : 1);
 }
 
 // Run if executed directly

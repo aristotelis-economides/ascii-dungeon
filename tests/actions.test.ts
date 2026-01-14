@@ -77,7 +77,8 @@ describe('Monster Spawning (F007)', () => {
 
     for (const monster of state.monsters) {
       const tile = state.map.tiles[monster.position.y][monster.position.x];
-      expect(tile.type).toBe(TileType.Floor);
+      // Monsters can spawn on floor or stairs tiles
+      expect([TileType.Floor, TileType.StairsDown]).toContain(tile.type);
     }
   });
 

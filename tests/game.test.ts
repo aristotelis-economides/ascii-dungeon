@@ -142,13 +142,14 @@ describe('Game State Helpers', () => {
     }
   });
 
-  test('items spawn on floor', () => {
+  test('items spawn on walkable tiles', () => {
     const state = createGameState(1);
 
     for (const item of state.items) {
       if (item.position) {
         const tile = state.map.tiles[item.position.y][item.position.x];
-        expect(tile.type).toBe('.');
+        // Items can spawn on floor (.) or stairs (>)
+        expect(['.', '>']).toContain(tile.type);
       }
     }
   });

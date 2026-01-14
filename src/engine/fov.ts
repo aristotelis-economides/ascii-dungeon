@@ -7,7 +7,7 @@
 
 import { DungeonMap, TileType } from './map';
 
-const VISION_RADIUS = 8;
+const VISION_RADIUS = 15;
 
 /**
  * Update visibility for all tiles based on player position

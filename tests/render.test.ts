@@ -32,12 +32,29 @@ describe('ASCII Rendering (F004)', () => {
       }
     }
 
+    // Find stairs position and clear any entities there so stairs are visible
+    let stairsPos: { x: number; y: number } | null = null;
+    for (let y = 0; y < state.map.height; y++) {
+      for (let x = 0; x < state.map.width; x++) {
+        if (state.map.tiles[y][x].type === '>') {
+          stairsPos = { x, y };
+          break;
+        }
+      }
+      if (stairsPos) break;
+    }
+    if (stairsPos) {
+      // Remove any monster or item at stairs position
+      state.monsters = state.monsters.filter(m => m.position.x !== stairsPos!.x || m.position.y !== stairsPos!.y);
+      state.items = state.items.filter(i => !i.position || i.position.x !== stairsPos!.x || i.position.y !== stairsPos!.y);
+    }
+
     const rendered = renderToString(state, false);
 
     // Player
     expect(rendered).toContain('@');
 
-    // Stairs (now visible since we made all tiles visible)
+    // Stairs (now visible since we made all tiles visible and cleared entities)
     expect(rendered).toContain('>');
 
     // Should have some monsters (lowercase letters)
