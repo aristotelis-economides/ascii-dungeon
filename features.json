@@ -1,0 +1,254 @@
+{
+  "project": "ASCII Dungeon Crawler (Agent-Played)",
+  "description": "A terminal roguelike where an AI agent explores dungeons, fights monsters, and tries to reach the deepest level. Demonstrates agent-native design with atomic tools and autonomous decision-making.",
+  "phases": [
+    {
+      "id": "phase-1",
+      "name": "Core Game Engine",
+      "description": "Foundational game systems and state management"
+    },
+    {
+      "id": "phase-2",
+      "name": "Game Mechanics",
+      "description": "Movement, visibility, monsters, and combat"
+    },
+    {
+      "id": "phase-3",
+      "name": "Items & Progression",
+      "description": "Inventory, items, and level advancement"
+    },
+    {
+      "id": "phase-4",
+      "name": "Agent Interface",
+      "description": "Tools and loops for AI agent to play the game"
+    },
+    {
+      "id": "phase-5",
+      "name": "Polish & Strategy",
+      "description": "Balance, multiple strategies, and game completion"
+    }
+  ],
+  "features": [
+    {
+      "id": "F001",
+      "phase": "phase-1",
+      "name": "Map Generation",
+      "description": "Generate procedural dungeon maps with rooms, corridors, walls, and floor tiles",
+      "tests": [
+        "Generate a 50x30 map with at least 5 rooms",
+        "All rooms are connected by corridors",
+        "Map has clear wall boundaries"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F002",
+      "phase": "phase-1",
+      "name": "Game State Management",
+      "description": "Serialize and deserialize complete game state to/from JSON",
+      "tests": [
+        "Save game state to JSON file",
+        "Load game state from JSON file",
+        "Restored state matches original exactly"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F003",
+      "phase": "phase-1",
+      "name": "Player Entity",
+      "description": "Create player with position, HP, attack power, and inventory",
+      "tests": [
+        "Player spawns in a valid room",
+        "Player has HP, attack, defense stats",
+        "Player position is tracked on map"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F004",
+      "phase": "phase-1",
+      "name": "ASCII Rendering",
+      "description": "Render game state as ASCII art with colors",
+      "tests": [
+        "Map renders with walls (#), floors (.), player (@)",
+        "Different entities have distinct characters",
+        "Rendering works in terminal"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F005",
+      "phase": "phase-2",
+      "name": "Movement System",
+      "description": "Player can move in 4 directions, blocked by walls",
+      "tests": [
+        "Move up/down/left/right changes position",
+        "Cannot move through walls",
+        "Move returns success/failure status"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F006",
+      "phase": "phase-2",
+      "name": "Field of View",
+      "description": "Player only sees tiles within line-of-sight radius",
+      "tests": [
+        "Tiles beyond vision radius are hidden",
+        "Walls block line of sight",
+        "Previously seen tiles show as 'remembered'"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F007",
+      "phase": "phase-2",
+      "name": "Monster Spawning",
+      "description": "Monsters spawn in rooms with HP and attack stats",
+      "tests": [
+        "Monsters spawn in valid floor tiles",
+        "Each monster has HP and attack power",
+        "Multiple monster types with different stats"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F008",
+      "phase": "phase-2",
+      "name": "Combat System",
+      "description": "Bump-to-attack combat with damage calculation",
+      "tests": [
+        "Moving into monster initiates attack",
+        "Damage reduces HP",
+        "Monster dies when HP reaches 0",
+        "Monster can attack player back"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F009",
+      "phase": "phase-3",
+      "name": "Item System",
+      "description": "Items spawn on floor and can be picked up",
+      "tests": [
+        "Health potions restore HP",
+        "Weapons increase attack power",
+        "Items disappear after pickup"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F010",
+      "phase": "phase-3",
+      "name": "Inventory Management",
+      "description": "Player can carry and use items from inventory",
+      "tests": [
+        "Picked up items go to inventory",
+        "Can use item from inventory",
+        "Inventory has limited capacity"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F011",
+      "phase": "phase-3",
+      "name": "Stairs & Levels",
+      "description": "Stairs lead to deeper dungeon levels with harder enemies",
+      "tests": [
+        "Stairs spawn on each level",
+        "Descending generates new level",
+        "Deeper levels have stronger monsters"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F012",
+      "phase": "phase-3",
+      "name": "Victory & Death",
+      "description": "Win by reaching level 5, lose when HP hits 0",
+      "tests": [
+        "Game ends in victory at level 5",
+        "Game ends in death when player HP <= 0",
+        "Final score is calculated"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F013",
+      "phase": "phase-4",
+      "name": "Observation Tool",
+      "description": "Tool for agent to observe current game state",
+      "tests": [
+        "Returns visible map tiles",
+        "Returns player stats and inventory",
+        "Returns visible monsters and items",
+        "Output is structured JSON"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F014",
+      "phase": "phase-4",
+      "name": "Action Tools",
+      "description": "Atomic tools for agent actions: move, attack, use_item, descend",
+      "tests": [
+        "move(direction) tool works",
+        "use_item(item_id) tool works",
+        "descend() tool works on stairs",
+        "Actions return result and new state"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F015",
+      "phase": "phase-4",
+      "name": "Agent Game Loop",
+      "description": "Loop that lets agent observe, decide, and act until game ends",
+      "tests": [
+        "Agent receives observation each turn",
+        "Agent can call action tools",
+        "Loop continues until victory or death",
+        "Game history is logged"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F016",
+      "phase": "phase-4",
+      "name": "Agent Strategy Prompt",
+      "description": "System prompt that guides agent to play effectively",
+      "tests": [
+        "Agent explores the map",
+        "Agent fights or avoids monsters appropriately",
+        "Agent uses items when low on health",
+        "Agent descends stairs to progress"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F017",
+      "phase": "phase-5",
+      "name": "Game Balance",
+      "description": "Tune HP, damage, spawn rates for fair difficulty curve",
+      "tests": [
+        "Agent can reasonably win ~30-50% of games",
+        "Early levels are easier than deep levels",
+        "Items provide meaningful advantage"
+      ],
+      "passes": false
+    },
+    {
+      "id": "F018",
+      "phase": "phase-5",
+      "name": "Run Statistics",
+      "description": "Track and display game statistics across runs",
+      "tests": [
+        "Track wins, losses, levels reached",
+        "Track monsters killed, items used",
+        "Display summary after each game"
+      ],
+      "passes": false
+    }
+  ]
+}
