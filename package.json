@@ -6,11 +6,19 @@
   "scripts": {
     "build": "tsc",
     "dev": "ts-node src/index.ts",
-    "agent": "ts-node src/agent/run.ts",
+    "agent": "ts-node src/agent/claude-agent.ts",
+    "agent:heuristic": "ts-node src/agent/run.ts heuristic",
+    "agent:demo": "ts-node src/agent/run.ts",
     "test": "jest",
     "typecheck": "tsc --noEmit"
   },
-  "keywords": ["roguelike", "dungeon", "agent", "ai", "game"],
+  "keywords": [
+    "roguelike",
+    "dungeon",
+    "agent",
+    "ai",
+    "game"
+  ],
   "author": "",
   "license": "MIT",
   "devDependencies": {
@@ -22,6 +30,8 @@
     "typescript": "^5.3.3"
   },
   "dependencies": {
-    "chalk": "^4.1.2"
+    "@anthropic-ai/claude-agent-sdk": "^0.2.7",
+    "chalk": "^4.1.2",
+    "zod": "^4.3.5"
   }
 }
