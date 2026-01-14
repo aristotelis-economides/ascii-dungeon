@@ -1,0 +1,75 @@
+import { renderToString, renderForAgent, getLegend } from '../src/engine/render';
+import { createGameState } from '../src/engine/game';
+
+describe('ASCII Rendering (F004)', () => {
+  test('map renders with walls (#), floors (.), player (@)', () => {
+    const state = createGameState(1);
+    const rendered = renderToString(state, false);
+
+    expect(rendered).toContain('#'); // Walls
+    expect(rendered).toContain('.'); // Floors
+    expect(rendered).toContain('@'); // Player
+  });
+
+  test('different entities have distinct characters', () => {
+    const state = createGameState(1);
+    const rendered = renderToString(state, false);
+
+    // Player
+    expect(rendered).toContain('@');
+
+    // Stairs
+    expect(rendered).toContain('>');
+
+    // Should have some monsters (lowercase letters)
+    const hasMonsters = state.monsters.length > 0;
+    if (hasMonsters) {
+      const monsterChars = state.monsters.map(m => m.char);
+      for (const char of monsterChars) {
+        expect(rendered).toContain(char);
+      }
+    }
+
+    // Should have items
+    const hasItems = state.items.length > 0;
+    if (hasItems) {
+      const itemChars = ['!', '/'];
+      const foundItem = itemChars.some(c => rendered.includes(c));
+      expect(foundItem || state.items.length === 0).toBe(true);
+    }
+  });
+
+  test('rendering works in terminal (produces valid string output)', () => {
+    const state = createGameState(1);
+    const rendered = renderToString(state, true);
+
+    // Should be a non-empty string
+    expect(typeof rendered).toBe('string');
+    expect(rendered.length).toBeGreaterThan(0);
+
+    // Should have multiple lines
+    const lines = rendered.split('\n');
+    expect(lines.length).toBeGreaterThan(30); // Map height + status
+
+    // Status bar should be present
+    expect(rendered).toContain('HP:');
+    expect(rendered).toContain('ATK:');
+  });
+
+  test('renderForAgent produces color-free output', () => {
+    const state = createGameState(1);
+    const rendered = renderForAgent(state);
+
+    // Should not contain ANSI escape codes
+    expect(rendered).not.toMatch(/\x1b\[/);
+  });
+
+  test('getLegend returns character explanations', () => {
+    const legend = getLegend();
+
+    expect(legend).toContain('@');
+    expect(legend).toContain('Player');
+    expect(legend).toContain('#');
+    expect(legend).toContain('Wall');
+  });
+});

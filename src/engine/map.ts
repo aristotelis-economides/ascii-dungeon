@@ -36,6 +36,7 @@ export interface DungeonMap {
 
 /**
  * Create an empty map filled with walls
+ * By default, all tiles are visible (no FOV yet - that's F006)
  */
 function createEmptyMap(width: number, height: number): Tile[][] {
   const tiles: Tile[][] = [];
@@ -44,8 +45,8 @@ function createEmptyMap(width: number, height: number): Tile[][] {
     for (let x = 0; x < width; x++) {
       tiles[y][x] = {
         type: TileType.Wall,
-        visible: false,
-        explored: false,
+        visible: true,  // All visible by default until FOV is implemented
+        explored: true, // All explored by default until FOV is implemented
       };
     }
   }

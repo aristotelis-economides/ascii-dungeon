@@ -51,7 +51,7 @@
         "Load game state from JSON file",
         "Restored state matches original exactly"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F003",
@@ -63,7 +63,7 @@
         "Player has HP, attack, defense stats",
         "Player position is tracked on map"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F004",
