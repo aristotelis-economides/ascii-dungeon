@@ -185,7 +185,7 @@
         "Returns visible monsters and items",
         "Output is structured JSON"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F014",
@@ -198,7 +198,7 @@
         "descend() tool works on stairs",
         "Actions return result and new state"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F015",
@@ -211,7 +211,7 @@
         "Loop continues until victory or death",
         "Game history is logged"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F016",
@@ -224,7 +224,7 @@
         "Agent uses items when low on health",
         "Agent descends stairs to progress"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F017",
