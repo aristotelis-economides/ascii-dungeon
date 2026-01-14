@@ -8,6 +8,7 @@
 import { GameState, addMessage, getMonsterAt, getItemAt, removeDeadMonsters } from './game';
 import { isWalkable, TileType } from './map';
 import { Item, Potion, Weapon, Monster } from './entity';
+import { updateFOV } from './fov';
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
 
@@ -57,6 +58,9 @@ export function move(state: GameState, direction: Direction): ActionResult {
   state.player.position.x = newX;
   state.player.position.y = newY;
   state.turn++;
+
+  // Update field of view
+  updateFOV(state.map, newX, newY);
 
   // Check for item pickup
   const item = getItemAt(state, newX, newY);

@@ -1,9 +1,19 @@
 import { renderToString, renderForAgent, getLegend } from '../src/engine/render';
 import { createGameState } from '../src/engine/game';
+import { TileType } from '../src/engine/map';
 
 describe('ASCII Rendering (F004)', () => {
   test('map renders with walls (#), floors (.), player (@)', () => {
     const state = createGameState(1);
+
+    // Make all tiles visible for this test
+    for (let y = 0; y < state.map.height; y++) {
+      for (let x = 0; x < state.map.width; x++) {
+        state.map.tiles[y][x].visible = true;
+        state.map.tiles[y][x].explored = true;
+      }
+    }
+
     const rendered = renderToString(state, false);
 
     expect(rendered).toContain('#'); // Walls
@@ -13,12 +23,21 @@ describe('ASCII Rendering (F004)', () => {
 
   test('different entities have distinct characters', () => {
     const state = createGameState(1);
+
+    // Make all tiles visible for this test
+    for (let y = 0; y < state.map.height; y++) {
+      for (let x = 0; x < state.map.width; x++) {
+        state.map.tiles[y][x].visible = true;
+        state.map.tiles[y][x].explored = true;
+      }
+    }
+
     const rendered = renderToString(state, false);
 
     // Player
     expect(rendered).toContain('@');
 
-    // Stairs
+    // Stairs (now visible since we made all tiles visible)
     expect(rendered).toContain('>');
 
     // Should have some monsters (lowercase letters)

@@ -18,6 +18,7 @@ import {
   getMonsterTypesForLevel,
   resetIdCounters,
 } from './entity';
+import { updateFOV, resetVisibility } from './fov';
 
 export type GameStatus = 'playing' | 'victory' | 'death';
 
@@ -98,6 +99,10 @@ export function createGameState(dungeonLevel: number = 1): GameState {
     };
     items.push(createWeapon(pos, dungeonLevel));
   }
+
+  // Reset visibility and calculate initial FOV
+  resetVisibility(map);
+  updateFOV(map, player.position.x, player.position.y);
 
   return {
     map,

@@ -87,7 +87,7 @@
         "Cannot move through walls",
         "Move returns success/failure status"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F006",
@@ -111,7 +111,7 @@
         "Each monster has HP and attack power",
         "Multiple monster types with different stats"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F008",
@@ -124,7 +124,7 @@
         "Monster dies when HP reaches 0",
         "Monster can attack player back"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F009",
