@@ -67,7 +67,7 @@ describe('Game State Management (F002)', () => {
     clone.player.stats.hp = 0;
     clone.dungeonLevel = 99;
 
-    expect(state.player.stats.hp).toBe(30); // Original unchanged
+    expect(state.player.stats.hp).toBe(50); // Original unchanged
     expect(state.dungeonLevel).toBe(1);
   });
 });

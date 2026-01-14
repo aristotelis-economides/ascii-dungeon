@@ -33,9 +33,9 @@ export function createPlayer(position: Position): Player {
     id: 'player',
     position,
     stats: {
-      hp: 30,
-      maxHp: 30,
-      attack: 5,
+      hp: 50,      // Increased from 30 for better survivability
+      maxHp: 50,
+      attack: 6,   // Increased from 5
       defense: 2,
     },
     inventory: [],
@@ -152,7 +152,7 @@ export function createHealthPotion(position: Position): Potion {
     name: 'Health Potion',
     char: '!',
     position: { ...position },
-    healAmount: 15,
+    healAmount: 25,  // Increased from 15 for better survivability
   };
 }
 

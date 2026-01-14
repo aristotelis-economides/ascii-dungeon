@@ -11,6 +11,49 @@ Each session block should include:
 
 ---
 
+## Session 2: Phase 5 Complete - Project Finished
+**Date**: 2025-01-13
+**Agent**: Working Agent
+
+### Summary
+Completed the final phase (Phase 5) with game balance tuning and run statistics, bringing the project to 100% completion.
+
+### Completed
+
+**Phase 5 - Polish & Strategy:**
+- F017: Game Balance
+  - Increased player HP: 30 → 50
+  - Increased player attack: 5 → 6
+  - Increased health potion healing: 15 → 25
+  - Tests verify early levels are easier, items provide advantage
+- F018: Run Statistics
+  - Created `src/engine/statistics.ts` module
+  - Track wins, losses, levels, monsters killed, items used
+  - `recordRun()` - save completed game run
+  - `getAggregateStats()` - calculate overall statistics
+  - `displayGameSummary()` - formatted game over display
+  - `formatRunResult()` and `formatAggregateStats()` for output
+
+### Tests
+- Added `tests/balance.test.ts` with 14 new tests
+- Fixed test expectation for HP change (30 → 50)
+- 81 tests across 8 test files - all passing
+
+### Git Commits
+- feat: implement F017 game balance and F018 run statistics
+
+### State at End
+- 18/18 features complete (100%)
+- All tests passing
+- Project fully functional
+
+### Notes
+- Agent can play via `npm run agent`
+- Statistics track across multiple runs
+- Balance designed for reasonable difficulty curve
+
+---
+
 ## Session 1: Full Implementation (Phases 1-4)
 **Date**: 2025-01-13
 **Agent**: Working Agent

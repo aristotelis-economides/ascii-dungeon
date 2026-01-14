@@ -236,7 +236,7 @@
         "Early levels are easier than deep levels",
         "Items provide meaningful advantage"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F018",
@@ -248,7 +248,7 @@
         "Track monsters killed, items used",
         "Display summary after each game"
       ],
-      "passes": false
+      "passes": true
     }
   ]
 }

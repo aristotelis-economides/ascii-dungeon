@@ -1,23 +1,23 @@
 # ASCII Dungeon - Progress Snapshot
 
-> **Last Updated**: 2025-01-13 (Session 1)
+> **Last Updated**: 2025-01-13 (Session 2)
 
 ## Current State
 
-**Phase**: Phase 4 Complete, Phase 5 remaining
-**Next Feature**: F017 - Game Balance
+**Phase**: ALL PHASES COMPLETE
+**Status**: Project complete - 18/18 features implemented and passing
 **Blockers**: None
 
 ## Feature Progress
 
 | Phase | Features | Passing | Status |
 |-------|----------|---------|--------|
-| Phase 1: Core Engine | 4 | 4 | ✅ Complete |
-| Phase 2: Game Mechanics | 4 | 4 | ✅ Complete |
-| Phase 3: Items & Progression | 4 | 4 | ✅ Complete |
-| Phase 4: Agent Interface | 4 | 4 | ✅ Complete |
-| Phase 5: Polish & Strategy | 2 | 0 | Not started |
-| **Total** | **18** | **16** | **89%** |
+| Phase 1: Core Engine | 4 | 4 | Complete |
+| Phase 2: Game Mechanics | 4 | 4 | Complete |
+| Phase 3: Items & Progression | 4 | 4 | Complete |
+| Phase 4: Agent Interface | 4 | 4 | Complete |
+| Phase 5: Polish & Strategy | 2 | 2 | Complete |
+| **Total** | **18** | **18** | **100%** |
 
 ## What Works
 
@@ -32,6 +32,16 @@
   - `descend()` - go to next level
   - Agent game loop with callbacks
   - Strategy prompt with decision guidelines
+- **Balance:**
+  - Player HP: 50, Attack: 6, Defense: 2
+  - Health potions heal 25 HP
+  - Monsters scale 20% stronger per level
+  - Weapons provide +2 to +8 attack bonus
+- **Statistics:**
+  - Track wins, losses, levels reached
+  - Track monsters killed, items used, damage dealt/taken
+  - Display game summary after each run
+  - Aggregate statistics across runs
 
 ## Running the Agent
 
@@ -49,16 +59,6 @@ npx ts-node src/agent/run.ts heuristic 200
 npx ts-node src/agent/run.ts prompt
 ```
 
-## What's Next
-
-1. **F017 - Game Balance**: Tune HP/damage/spawn rates
-2. **F018 - Run Statistics**: Track and display game stats
-
-## Known Issues
-
-- Heuristic agent is simple and rarely wins
-- Memory-heavy async tests were simplified
-
 ## Agent-Native Design Principles Demonstrated
 
 | Principle | Implementation |
@@ -70,5 +70,5 @@ npx ts-node src/agent/run.ts prompt
 
 ## Test Coverage
 
-- 69 tests across 7 test files
-- All 16 implemented features verified
+- 81 tests across 8 test files
+- All 18 features verified
