@@ -39,7 +39,7 @@
         "All rooms are connected by corridors",
         "Map has clear wall boundaries"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F002",
